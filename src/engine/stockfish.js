@@ -129,7 +129,7 @@ function negamax(chess, depth, alpha, beta, colorSign) {
 }
 
 /** Búsqueda local de respaldo (rápida y determinista). */
-function localAnalyze(fen, { depth = 2, blunderChance = 0 } = {}) {
+export function localAnalyze(fen, { depth = 2, blunderChance = 0 } = {}) {
   const chess = new Chess(fen);
   const moves = orderMoves(chess.moves({ verbose: true }));
   if (moves.length === 0) {
