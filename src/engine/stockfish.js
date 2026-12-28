@@ -318,7 +318,7 @@ class StockfishService {
           this.currentResolve = null;
           fn(localAnalyze(fen, { depth: 2, blunderChance }));
         }
-      }, Math.max(2500, movetime + 2000));
+      }, Math.max(900, movetime + 400));
 
       this.currentResolve = (res) => {
         clearTimeout(guardTimer);
@@ -335,7 +335,7 @@ class StockfishService {
       const clampedSkill = Math.max(0, Math.min(20, skillLevel));
       this.worker.postMessage(`setoption name Skill Level value ${clampedSkill}`);
       this.worker.postMessage(`position fen ${fen}`);
-      this.worker.postMessage(`go depth ${Math.min(14, Math.max(1, depth))} movetime ${movetime}`);
+      this.worker.postMessage(`go movetime ${Math.min(380, movetime)}`);
     });
   }
 
