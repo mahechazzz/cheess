@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Chess } from 'chess.js';
 import { CONFIG } from '../config/config';
-import { stockfishService, evaluateBoardStatic } from '../engine/stockfish';
+import { stockfishService, evaluateBoardStatic, localAnalyze } from '../engine/stockfish';
 import { classifyMove, calculateAccuracy } from '../engine/classifier';
 import { getCoachReaction } from '../engine/coachLogic';
 import { soundEngine } from '../lib/audio';
@@ -108,6 +108,7 @@ export function useChessGame({ settings, profile, onGameSaved }) {
 
   const lastSavedRef = useRef(false);
   const prevEvalRef = useRef({ scoreCp: 0, mate: null, bestMove: null });
+  const executeMoveRef = useRef(null);
 
   // Sincroniza audio con ajustes
   useEffect(() => {
@@ -159,16 +160,16 @@ export function useChessGame({ settings, profile, onGameSaved }) {
         mode === 'bot'
           ? selectedBot.name
           : mode === 'coach'
-          ? selectedCoach.name
-          : mode === 'online'
-          ? 'Amigo Online'
-          : 'Jugador 2';
+            ? selectedCoach.name
+            : mode === 'online'
+              ? 'Amigo Online'
+              : 'Jugador 2';
       const oppElo =
         mode === 'bot'
           ? selectedBot.elo
           : mode === 'coach'
-          ? selectedCoach.elo
-          : 1200;
+            ? selectedCoach.elo
+            : 1200;
 
       const saved = await saveGameRecord(
         {
@@ -327,18 +328,25 @@ export function useChessGame({ settings, profile, onGameSaved }) {
 
       const ended = checkEndConditions(chess);
 
-      // Evaluación rápida en vivo (sincrónica) + refinamiento con Stockfish en background
-      const quickScoreWhite = evaluateBoardStatic(chess);
-      const isMateNow = Math.abs(quickScoreWhite) > 90000;
-      setEvalScore(isMateNow ? (quickScoreWhite > 0 ? 10000 : -10000) : quickScoreWhite);
-      setEvalMate(isMateNow ? (quickScoreWhite > 0 ? 0 : 0) : null);
+      // Evaluación táctica rápida (2-ply) para evitar falsos positivos de capturas/piezas colgadas
+      const beforeAnalysis = localAnalyze(beforeFen, { depth: 2 });
+      const afterAnalysis = localAnalyze(chess.fen(), { depth: 2 });
+      const quickScoreWhite = afterAnalysis.scoreCp;
+      const isMateNow = afterAnalysis.mate !== null;
+      setEvalScore(quickScoreWhite);
+      setEvalMate(afterAnalysis.mate);
+      prevEvalRef.current = {
+        scoreCp: quickScoreWhite,
+        mate: afterAnalysis.mate,
+        bestMove: afterAnalysis.bestMove,
+      };
 
       const quickClass = classifyMove({
         color: moverColor,
-        scoreBeforeWhite: prevEvalSnapshot.scoreCp ?? 0,
+        scoreBeforeWhite: beforeAnalysis.scoreCp,
         scoreAfterWhite: quickScoreWhite,
         playedUci: `${from}${to}${promotion || ''}`,
-        bestUciBefore: prevEvalSnapshot.bestMove,
+        bestUciBefore: beforeAnalysis.bestMove,
         isSacrifice: false,
         sanHistory: nextSanList,
         isCheckmate: chess.isCheckmate(),
@@ -387,10 +395,10 @@ export function useChessGame({ settings, profile, onGameSaved }) {
             if (fullMovesRef.current[ply - 1]?.fenAfter === fenAfter) {
               const refined = classifyMove({
                 color: moverColor,
-                scoreBeforeWhite: prevEvalSnapshot.scoreCp ?? 0,
+                scoreBeforeWhite: beforeAnalysis.scoreCp,
                 scoreAfterWhite: res.scoreCp,
                 playedUci: `${from}${to}${promotion || ''}`,
-                bestUciBefore: prevEvalSnapshot.bestMove,
+                bestUciBefore: beforeAnalysis.bestMove,
                 sanHistory: nextSanList,
                 isCheckmate: fenAfter === chessRef.current.fen() && chessRef.current.isCheckmate(),
               });
@@ -426,6 +434,11 @@ export function useChessGame({ settings, profile, onGameSaved }) {
       checkEndConditions,
     ]
   );
+
+  // Mantiene referencia actualizada de executeMove para callbacks de Realtime
+  useEffect(() => {
+    executeMoveRef.current = executeMove;
+  }, [executeMove]);
 
   // Ejecuta turno automático del Bot / Entrenador IA
   useEffect(() => {
@@ -505,7 +518,12 @@ export function useChessGame({ settings, profile, onGameSaved }) {
         onPresence: (players) => setOnlinePeersCount(Math.max(1, players.length)),
         onMove: (payload) => {
           if (payload?.from && payload?.to) {
-            executeMove({ from: payload.from, to: payload.to, promotion: payload.promotion || 'q', isRemote: true });
+            executeMoveRef.current?.({
+              from: payload.from,
+              to: payload.to,
+              promotion: payload.promotion || 'q',
+              isRemote: true,
+            });
           }
         },
         onResign: () => {
