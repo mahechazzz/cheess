@@ -199,7 +199,7 @@ class StockfishService {
           this.dispose();
           resolve(false);
         }
-      }, 3800);
+      }, 1500);
 
       try {
         const blobCode = `

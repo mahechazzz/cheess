@@ -366,48 +366,51 @@ export function useChessGame({ settings, profile, onGameSaved }) {
         );
       }
 
-      // Refina con Stockfish en segundo plano (sin bloquear UI)
+      // Refina con Stockfish en segundo plano solo cuando no es turno inmediato del bot
+      const isBotTurnNext = (mode === 'bot' || mode === 'coach') && chess.turn() !== playerColor;
       const fenAfter = chess.fen();
-      stockfishService
-        .analyze(fenAfter, { depth: 7, movetime: 320, skillLevel: 20 })
-        .then((res) => {
-          setEngineType(res.engine);
-          if (fullMovesRef.current.length === ply) {
-            setEvalScore(res.scoreCp);
-            setEvalMate(res.mate);
-            prevEvalRef.current = {
-              scoreCp: res.scoreCp,
-              mate: res.mate,
-              bestMove: res.bestMove,
-            };
-          }
-          // Solo guardamos la evaluación refinada si no se reinició la partida
-          if (fullMovesRef.current[ply - 1]?.fenAfter === fenAfter) {
-            const refined = classifyMove({
-              color: moverColor,
-              scoreBeforeWhite: prevEvalSnapshot.scoreCp ?? 0,
-              scoreAfterWhite: res.scoreCp,
-              playedUci: `${from}${to}${promotion || ''}`,
-              bestUciBefore: prevEvalSnapshot.bestMove,
-              sanHistory: nextSanList,
-              isCheckmate: fenAfter === chessRef.current.fen() && chessRef.current.isCheckmate(),
-            });
-            setMoveEvals((prev) => {
-              const next = [...prev];
-              if (next[ply - 1]) {
-                next[ply - 1] = {
-                  ...next[ply - 1],
-                  ...refined,
-                  scoreAfterWhite: res.scoreCp,
-                };
-              }
-              return next;
-            });
-          }
-        })
-        .catch(() => {
-          // Mantiene evaluación rápida
-        });
+      if (!isBotTurnNext) {
+        stockfishService
+          .analyze(fenAfter, { depth: 6, movetime: 260, skillLevel: 20 })
+          .then((res) => {
+            setEngineType(res.engine);
+            if (fullMovesRef.current.length === ply) {
+              setEvalScore(res.scoreCp);
+              setEvalMate(res.mate);
+              prevEvalRef.current = {
+                scoreCp: res.scoreCp,
+                mate: res.mate,
+                bestMove: res.bestMove,
+              };
+            }
+            // Solo guardamos la evaluación refinada si no se reinició la partida
+            if (fullMovesRef.current[ply - 1]?.fenAfter === fenAfter) {
+              const refined = classifyMove({
+                color: moverColor,
+                scoreBeforeWhite: prevEvalSnapshot.scoreCp ?? 0,
+                scoreAfterWhite: res.scoreCp,
+                playedUci: `${from}${to}${promotion || ''}`,
+                bestUciBefore: prevEvalSnapshot.bestMove,
+                sanHistory: nextSanList,
+                isCheckmate: fenAfter === chessRef.current.fen() && chessRef.current.isCheckmate(),
+              });
+              setMoveEvals((prev) => {
+                const next = [...prev];
+                if (next[ply - 1]) {
+                  next[ply - 1] = {
+                    ...next[ply - 1],
+                    ...refined,
+                    scoreAfterWhite: res.scoreCp,
+                  };
+                }
+                return next;
+              });
+            }
+          })
+          .catch(() => {
+            // Mantiene evaluación rápida
+          });
+      }
 
       return true;
     },
@@ -435,7 +438,7 @@ export function useChessGame({ settings, profile, onGameSaved }) {
     setIsThinking(true);
 
     const botCfg = mode === 'bot' ? selectedBot : selectedCoach;
-    const delay = mode === 'bot' ? 380 : 480;
+    const delay = mode === 'bot' ? 220 : 280;
 
     const timer = setTimeout(async () => {
       try {
