@@ -1,0 +1,251 @@
+/**
+ * Configuración centralizada de Cheess.
+ * Modifica aquí tus datos de donación, URLs de Supabase, bots, entrenadores y temas.
+ */
+export const CONFIG = {
+  appName: 'Cheess',
+  version: '1.0.0',
+
+  // Datos de donaciones ("Apoya Cheess")
+  donations: {
+    nequiNumber: import.meta.env.VITE_NEQUI_NUMBER || '300 000 0000',
+    nequiHolder: 'Equipo Cheess',
+    nequiQrUrl: import.meta.env.VITE_NEQUI_QR_URL || '',
+    kofiUrl: import.meta.env.VITE_KOFI_URL || 'https://ko-fi.com/cheess',
+  },
+
+  // Credenciales públicas de Supabase (plan gratuito)
+  supabase: {
+    url: import.meta.env.VITE_SUPABASE_URL || '',
+    anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY || '',
+  },
+
+  // CDN de Stockfish.js (Web Worker / WASM)
+  stockfish: {
+    cdnUrl: 'https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js',
+    backupCdnUrl: 'https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js',
+  },
+
+  // Controles de tiempo disponibles
+  timeControls: [
+    { id: 'bullet-1', category: 'bullet', label: '1+0', name: 'Bala 1 min', minutes: 1, increment: 0, badge: 'Bala' },
+    { id: 'blitz-3-2', category: 'blitz', label: '3+2', name: 'Blitz 3+2', minutes: 3, increment: 2, badge: 'Blitz' },
+    { id: 'blitz-5', category: 'blitz', label: '5+0', name: 'Blitz 5 min', minutes: 5, increment: 0, badge: 'Blitz' },
+    { id: 'rapid-10', category: 'rapid', label: '10+0', name: 'Rápida 10 min', minutes: 10, increment: 0, badge: 'Rápida' },
+    { id: 'rapid-15-10', category: 'rapid', label: '15+10', name: 'Rápida 15+10', minutes: 15, increment: 10, badge: 'Rápida' },
+    { id: 'unlimited', category: 'rapid', label: '∞', name: 'Sin reloj', minutes: 0, increment: 0, badge: 'Libre' },
+  ],
+
+  // Temas de tablero
+  boardThemes: [
+    {
+      id: 'cheess-classic',
+      name: 'Cheess Clásico',
+      description: 'Queso crema, cheddar y madera cálida',
+      light: '#f6c967',
+      dark: '#d98d2b',
+      lightAlt: '#f4be4f',
+      darkAlt: '#c97b1e',
+      frameClass: 'wood-frame',
+      coordColor: '#e8c499',
+      hasCheeseHoles: true,
+      highlightFrom: 'rgba(255, 255, 255, 0.34)',
+      highlightTo: 'rgba(245, 224, 90, 0.45)',
+    },
+    {
+      id: 'cheess-gouda',
+      name: 'Gouda Suave',
+      description: 'Amarillo suave con ámbar tostado',
+      light: '#f7dfa0',
+      dark: '#c89a4e',
+      lightAlt: '#f3d48a',
+      darkAlt: '#b7883d',
+      frameClass: 'wood-frame',
+      coordColor: '#f0d8b6',
+      hasCheeseHoles: true,
+      highlightFrom: 'rgba(255, 255, 255, 0.32)',
+      highlightTo: 'rgba(255, 232, 110, 0.4)',
+    },
+    {
+      id: 'emerald-wood',
+      name: 'Verde Torneo',
+      description: 'Estilo clásico de competencia',
+      light: '#ebecd0',
+      dark: '#739552',
+      lightAlt: '#e4e5c7',
+      darkAlt: '#688848',
+      frameClass: 'wood-frame-forest',
+      coordColor: '#dce6d2',
+      hasCheeseHoles: false,
+      highlightFrom: 'rgba(245, 246, 130, 0.48)',
+      highlightTo: 'rgba(245, 246, 130, 0.62)',
+    },
+    {
+      id: 'slate-dark',
+      name: 'Carbón Minimal',
+      description: 'Gris pizarra elegante y sobrio',
+      light: '#8e9299',
+      dark: '#4d5157',
+      lightAlt: '#84888f',
+      darkAlt: '#43474d',
+      frameClass: 'wood-frame-dark',
+      coordColor: '#c9ccd1',
+      hasCheeseHoles: false,
+      highlightFrom: 'rgba(245, 185, 66, 0.35)',
+      highlightTo: 'rgba(245, 185, 66, 0.5)',
+    },
+  ],
+
+  // Temas de piezas
+  pieceThemes: [
+    { id: 'cheess', name: 'Cheess Cartoon', description: 'Contorno negro y coronas doradas' },
+    { id: 'classic', name: 'Neo Clásico', description: 'Crema y grafito limpios' },
+    { id: 'minimal', name: 'Dorado Real', description: 'Contraste cálido y elegante' },
+  ],
+
+  // Bots disponibles por nivel de ELO
+  bots: [
+    {
+      id: 'brie-400',
+      name: 'Brie',
+      title: 'Aprendiz Curioso',
+      elo: 400,
+      skillLevel: 1,
+      depth: 2,
+      movetime: 250,
+      blunderChance: 0.42,
+      color: '#a3d977',
+      description: 'Ideal para dar tus primeros pasos. Le encantan las capturas simples y a veces deja piezas libres.',
+      isMascot: false,
+      avatarStyle: 'brie',
+    },
+    {
+      id: 'gouda-800',
+      name: 'Gouda',
+      title: 'Ratón Táctico',
+      elo: 800,
+      skillLevel: 4,
+      depth: 4,
+      movetime: 350,
+      blunderChance: 0.24,
+      color: '#6ec5e9',
+      description: 'Juega rápido y busca jaques dobles. Si proteges tus piezas, podrás superarlo.',
+      isMascot: false,
+      avatarStyle: 'gouda',
+    },
+    {
+      id: 'cheess-1200',
+      name: 'Cheess',
+      title: 'Rey del Queso',
+      elo: 1200,
+      skillLevel: 8,
+      depth: 6,
+      movetime: 500,
+      blunderChance: 0.1,
+      color: '#f5b942',
+      description: 'La mascota oficial de Cheess. Sólido en la apertura, astuto en el medio juego y amante del cheddar.',
+      isMascot: true,
+      avatarStyle: 'cheess',
+    },
+    {
+      id: 'cheddar-1600',
+      name: 'Cheddar',
+      title: 'Estratega Fuerte',
+      elo: 1600,
+      skillLevel: 13,
+      depth: 9,
+      movetime: 700,
+      blunderChance: 0.03,
+      color: '#f08a38',
+      description: 'Domina los principios posicionales y castiga cualquier descuido táctico con precisión.',
+      isMascot: false,
+      avatarStyle: 'cheddar',
+    },
+    {
+      id: 'roque-2050',
+      name: 'Roquefort',
+      title: 'Gran Maestro',
+      elo: 2050,
+      skillLevel: 19,
+      depth: 12,
+      movetime: 1000,
+      blunderChance: 0.0,
+      color: '#c084fc',
+      description: 'Nivel maestro. Calcula variantes profundas y rara vez comete imprecisiones. ¿Aceptas el reto?',
+      isMascot: false,
+      avatarStyle: 'roque',
+    },
+  ],
+
+  // 4 Entrenadores IA con avatares SVG reactivos
+  coaches: [
+    {
+      id: 'profe-cheess',
+      name: 'Profe Cheess',
+      role: 'Equilibrado',
+      elo: 1200,
+      skillLevel: 8,
+      depth: 6,
+      accent: '#f5b942',
+      personality: 'Amable, didáctico y siempre optimista. Ideal para aprender de cada jugada.',
+      avatarType: 'mouse',
+    },
+    {
+      id: 'maestra-lina',
+      name: 'Lina',
+      role: 'Táctica',
+      elo: 1400,
+      skillLevel: 10,
+      depth: 7,
+      accent: '#56ccf2',
+      personality: 'Aguda y enérgica. Te ayudará a detectar clavadas, horquillas y amenazas ocultas.',
+      avatarType: 'cat',
+    },
+    {
+      id: 'don-emilio',
+      name: 'Don Emilio',
+      role: 'Posicional',
+      elo: 1600,
+      skillLevel: 12,
+      depth: 8,
+      accent: '#81c784',
+      personality: 'Tranquilo y sabio. Se enfoca en el control del centro, desarrollo y seguridad del rey.',
+      avatarType: 'owl',
+    },
+    {
+      id: 'chef-brie',
+      name: 'Chef Brie',
+      role: 'Aventurero',
+      elo: 1000,
+      skillLevel: 6,
+      depth: 5,
+      accent: '#f48fb1',
+      personality: 'Divertido y expresivo. Te anima a probar sacrificios creativos y aperturas activas.',
+      avatarType: 'fox',
+    },
+  ],
+
+  // Clasificación de jugadas (estilo Chess.com)
+  moveBadges: {
+    brilliant: { key: 'brilliant', label: 'Brillante', symbol: '!!', color: '#26c2a3', bg: 'rgba(38, 194, 163, 0.16)', text: '#5ce1e6' },
+    great: { key: 'great', label: 'Excelente', symbol: '!', color: '#5c9ce6', bg: 'rgba(92, 156, 230, 0.16)', text: '#74b9ff' },
+    best: { key: 'best', label: 'Mejor', symbol: '★', color: '#81b64c', bg: 'rgba(129, 182, 76, 0.16)', text: '#96d05e' },
+    good: { key: 'good', label: 'Buena', symbol: '✓', color: '#96bc4b', bg: 'rgba(150, 188, 75, 0.14)', text: '#a9cc68' },
+    book: { key: 'book', label: 'Libro', symbol: '📖', color: '#a88865', bg: 'rgba(168, 136, 101, 0.18)', text: '#d2b48c' },
+    inaccuracy: { key: 'inaccuracy', label: 'Imprecisión', symbol: '?!', color: '#f7c631', bg: 'rgba(247, 198, 49, 0.16)', text: '#fbd65f' },
+    mistake: { key: 'mistake', label: 'Error', symbol: '?', color: '#e58f2a', bg: 'rgba(229, 143, 42, 0.16)', text: '#f4a94f' },
+    blunder: { key: 'blunder', label: 'Grave error', symbol: '??', color: '#ca3431', bg: 'rgba(202, 52, 49, 0.18)', text: '#f25c58' },
+  },
+};
+
+export const DEFAULT_SETTINGS = {
+  boardTheme: 'cheess-classic',
+  pieceTheme: 'cheess',
+  soundEnabled: true,
+  autoFlipLocal: false,
+  showCoordinates: true,
+  showLegalMoves: true,
+  showEvalBar: true,
+  showMoveBadges: true,
+  allowPremoves: true,
+};

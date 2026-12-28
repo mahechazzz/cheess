@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#eceae4"/>
+  <!-- Left Ear -->
+  <circle cx="17" cy="21" r="9.5" fill="#c7cbd1" stroke="#262421" stroke-width="2.5"/>
+  <circle cx="17" cy="21" r="5.5" fill="#f0b6b6"/>
+  <!-- Right Ear -->
+  <circle cx="47" cy="21" r="9.5" fill="#c7cbd1" stroke="#262421" stroke-width="2.5"/>
+  <circle cx="47" cy="21" r="5.5" fill="#f0b6b6"/>
+  <!-- Head -->
+  <ellipse cx="32" cy="36" rx="19" ry="17" fill="#d0d4da" stroke="#262421" stroke-width="2.5"/>
+  <!-- Crown -->
+  <path d="M21 20 L23 8 L28.5 14.5 L32 6.5 L35.5 14.5 L41 8 L43 20 Z" fill="#f5b942" stroke="#262421" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="32" cy="6.5" r="2" fill="#ffe184" stroke="#262421" stroke-width="1.2"/>
+  <rect x="21" y="17.5" width="22" height="3" rx="1" fill="#e09a24" stroke="#262421" stroke-width="1.4"/>
+  <!-- Eyes -->
+  <circle cx="24.5" cy="35" r="2.7" fill="#262421"/>
+  <circle cx="23.6" cy="34" r="0.9" fill="#ffffff"/>
+  <circle cx="39.5" cy="35" r="2.7" fill="#262421"/>
+  <circle cx="38.6" cy="34" r="0.9" fill="#ffffff"/>
+  <!-- Cheeks -->
+  <ellipse cx="20.5" cy="40" rx="3" ry="1.8" fill="#efb0b0" opacity="0.65"/>
+  <ellipse cx="43.5" cy="40" rx="3" ry="1.8" fill="#efb0b0" opacity="0.65"/>
+  <!-- Nose -->
+  <ellipse cx="32" cy="40.5" rx="3.4" ry="2.4" fill="#eb8a8a" stroke="#262421" stroke-width="1.6"/>
+  <!-- Smile -->
+  <path d="M28.5 44.5 Q32 47.5 35.5 44.5" stroke="#262421" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <!-- Whiskers -->
+  <path d="M10 38 L20 40 M10 43 L20 42.5 M54 38 L44 40 M54 43 L44 42.5" stroke="#262421" stroke-width="1.8" stroke-linecap="round"/>
+</svg>
