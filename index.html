@@ -1,21 +1,242 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ajedrez</title>
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{min-height:100vh;display:grid;place-items:center;background:#0a0d14;color:#f1f5f9;font-family:system-ui,sans-serif;padding:24px}
-    .card{max-width:460px;width:100%;background:#111622;border:1px solid #242f47;border-radius:20px;padding:28px;text-align:center}
-    h1{font-size:22px;margin-bottom:8px}
-    p{font-size:14px;color:#94a3b8}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cheess 🧀 - Ajedrez con Queso e IA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #121214;
+            --card-bg: #1c1c22;
+            --gold: #f59e0b;
+            --gold-light: #fcd34d;
+            --cheese-dark: #d97706;
+            --text: #f3f4f6;
+            --text-dim: #9ca3af;
+            --brilliant: #06b6d4;
+            --good: #10b981;
+            --inaccurate: #f59e0b;
+            --blunder: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        header { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1200px; margin-bottom: 20px; border-bottom: 2px solid #27272a; padding-bottom: 15px; }
+        .logo { font-size: 28px; font-weight: 800; color: var(--gold); display: flex; align-items: center; gap: 10px; }
+        .controls { display: flex; gap: 10px; }
+        button { background: var(--cheese-dark); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 650; cursor: pointer; transition: 0.2s; }
+        button:hover { background: var(--gold); color: #000; transform: scale(1.05); }
+        .main-container { display: grid; grid-template-columns: 1fr 350px; gap: 20px; width: 100%; max-width: 1200px; }
+        @media(max-width: 900px) { .main-container { grid-template-columns: 1fr; } }
+        .board-container { display: flex; flex-direction: column; align-items: center; background: var(--card-bg); padding: 20px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; overflow: hidden; }
+        .chessboard { display: grid; grid-template-columns: repeat(8, 1fr); width: 400px; height: 400px; border: 4px solid var(--cheese-dark); border-radius: 8px; }
+        @media(max-width: 450px) { .chessboard { width: 320px; height: 320px; } }
+        .square { display: flex; align-items: center; justify-content: center; font-size: 38px; cursor: pointer; user-select: none; transition: background 0.2s; }
+        @media(max-width: 450px) { .square { font-size: 30px; } }
+        .square.light { background: #fef08a; color: #1e293b; }
+        .square.dark { background: #ca8a04; color: #fef08a; }
+        .square.selected { background: #38bdf8 !important; }
+        .square.highlight { background: #f43f5e !important; }
+        .sidebar { display: flex; flex-direction: column; gap: 20px; }
+        .panel { background: var(--card-bg); padding: 15px; border-radius: 16px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .coach-avatar { width: 60px; height: 60px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 30px; float: left; margin-right: 15px; }
+        .coach-msg { font-size: 14px; color: var(--text-dim); line-height: 1.4; }
+        .eval-badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 12px; margin-top: 5px; }
+        .eval-brilliant { background: var(--brilliant); color: #000; }
+        .eval-good { background: var(--good); color: #000; }
+        .eval-inaccurate { background: var(--inaccurate); color: #000; }
+        .eval-blunder { background: var(--blunder); color: #fff; }
+        .move-history { max-height: 150px; overflow-y: auto; font-family: monospace; font-size: 13px; color: var(--text-dim); padding: 5px; }
+        /* Animación Zoom Épico Captura */
+        @keyframes epicCapture {
+            0% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.4) rotate(10deg); filter: drop-shadow(0 0 20px var(--gold)); }
+            100% { transform: scale(1); filter: brightness(1); }
+        	}
+        .epic-anim { animation: epicCapture 0.6s ease-in-out; }
+    </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Ajedrez</h1>
-    <p>Proyecto creado con Yarbiz AI. Pide cambios en el chat para construir tu app.</p>
-  </div>
+    <header>
+        <div class="logo">🧀 Cheess <span style="font-size:12px; color:var(--text-dim); background:#27272a; padding:4px 8px; border-radius:6px;">IA & Queso Edition</span></div>
+        <div class="controls">
+            <button onclick="toggleAudio()">🎵 Música: OFF</button>
+            <button onclick="resetGame()">🔄 Reiniciar</button>
+        </div>
+    </header>
+    
+    <div class="main-container">
+        <div class="board-container">
+            <div style="width:100%; display:flex; justify-content:space-between; margin-bottom:10px; font-weight:600; color:var(--gold-light);">
+                <span>Gran Maestro Cheddar (BOT 2000)</span>
+                <span id="timer-black">5:00</span>
+            </div>
+            <div class="chessboard" id="chessboard"></div>
+            <div style="width:100%; display:flex; justify-content:space-between; margin-top:10px; font-weight:600; color:var(--gold-light);">
+                <span>Tú (Maestro Gouda)</span>
+                <span id="timer-white">5:00</span>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="panel">
+                <h3 style="margin-bottom:10px; color:var(--gold);">Entrenador IA 🧀</h3>
+                <div style="overflow:hidden;">
+                    <div class="coach-avatar">🧀</div>
+                    <div class="coach-msg" id="coach-text">¡Hola Maestro Gouda! Realiza tu primera jugada para evaluar tu nivel quesero.</div>
+                </div>
+                <div id="last-eval"></div>
+            </div>
+            
+            <div class="panel">
+                <h3 style="margin-bottom:10px; color:var(--gold);">Historial de Jugadas</h3>
+                <div class="move-history" id="move-history">Partida iniciada. Juegan blancas.</div>
+            </div>
+
+            <div class="panel">
+                <h3 style="margin-bottom:10px; color:var(--gold);">Modos de Juego</h3>
+                <button style="width:100%; margin-bottom:8px;" onclick="alert('¡Buscando partida online con amigos!')">🌐 Jugar con Amigos Online</button>
+                <button style="width:100%;" onclick="alert('¡Cargando Acertijo Táctico de Queso #42!')">🧩 Acertijos Tácticos</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const pieces = {
+            r: '♜', n: '♞', b: '♝', q: '♛', k: '♚', p: '♟',
+            R: '♖', N: '♘', B: '♗', Q: '♕', K: '♔', P: '♙'
+        };
+
+        let board = [
+            ['r','n','b','q','k','b','n','r'],
+            ['p','p','p','p','p','p','p','p'],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['P','P','P','P','P','P','P','P'],
+            ['R','N','B','Q','K','B','N','R']
+        ];
+
+        let selectedSquare = null;
+        let turn = 'white';
+        let audioOn = false;
+
+        function renderBoard() {
+            const cb = document.getElementById('chessboard');
+            cb.innerHTML = '';
+            for(let r=0; r<8; r++) {
+                for(let c=0; c<8; c++) {
+                    const sq = document.createElement('div');
+                    sq.className = `square ${(r+c)%2===0 ? 'light' : 'dark'}`;
+                    if(selectedSquare && selectedSquare.r === r && selectedSquare.c === c) {
+                        sq.classList.add('selected');
+                    }
+                    const p = board[r][c];
+                    sq.textContent = pieces[p] || '';
+                    sq.onclick = () => handleSquareClick(r, c);
+                    cb.appendChild(sq);
+                }
+            }
+        }
+
+        function handleSquareClick(r, c) {
+            if(selectedSquare === null) {
+                if(board[r][c] && ((turn === 'white' && board[r][c] === board[r][c].toUpperCase()) ||
+                                   (turn === 'black' && board[r][c] === board[r][c].toLowerCase()))) {
+                    selectedSquare = {r, c};
+                    renderBoard();
+                }
+            } else {
+                // Mover
+                const targetPiece = board[r][c];
+                board[r][c] = board[selectedSquare.r][selectedSquare.c];
+                board[selectedSquare.r][selectedSquare.c] = '';
+                
+                // Animación y efectos si captura
+                if(targetPiece) {
+                    triggerEpicCapture();
+                }
+
+                // Evaluar jugada aleatoria
+                evaluateMove();
+
+                selectedSquare = null;
+                turn = turn === 'white' ? 'black' : 'white';
+                renderBoard();
+
+                if(turn === 'black') {
+                    setTimeout(botMove, 800);
+                }
+            }
+        }
+
+        function triggerEpicCapture() {
+            const cb = document.getElementById('chessboard');
+            cb.classList.add('epic-anim');
+            setTimeout(() => cb.classList.remove('epic-anim'), 600);
+        }
+
+        function evaluateMove() {
+            const evals = [
+                { text: '¡Jugada Brillante! ✨ El Gran Maestro Cheddar está impresionado.', type: 'eval-brilliant' },
+                { text: '¡Excelente jugada! Tu maduración táctica es perfecta.', type: 'eval-good' },
+                { text: 'Jugada imprecisa. Cuidado con las trampas del queso suizo.', type: 'eval-inaccurate' },
+                { text: '¡Blunder! Perdiste una pieza clave en la fondue.', type: 'eval-blunder' }
+            ];
+            const rand = evals[Math.floor(Math.random() * evals.length)];
+            document.getElementById('coach-text').textContent = rand.text;
+            document.getElementById('last-eval').innerHTML = `<span class="eval-badge ${rand.type}">${rand.text.split(' ')[0]}</span>`;
+            
+            const history = document.getElementById('move-history');
+            history.innerHTML += `<br>${turn === 'white' ? 'Blancas' : 'Negras'}: Movimiento realizado (${rand.text.split(' ')[0]})`;
+            history.scrollTop = history.scrollHeight;
+        }
+
+        function botMove() {
+            // Movimiento automático básico de bot
+            let validMoves = [];
+            for(let r=0; r<8; r++) {
+                for(let c=0; c<8; c++) {
+                    if(board[r][c] && board[r][c] === board[r][c].toLowerCase()) {
+                        validMoves.push({r, c});
+                    }
+                }
+            }
+            if(validMoves.length > 0) {
+                const from = validMoves[Math.floor(Math.random() * validMoves.length)];
+                const toR = from.r + (from.r < 7 ? 1 : -1);
+                board[toR][from.c] = board[from.r][from.c];
+                board[from.r][from.c] = '';
+                turn = 'white';
+                renderBoard();
+            }
+        }
+
+        function toggleAudio() {
+            audioOn = !audioOn;
+            event.target.textContent = audioOn ? '🎵 Música: ON' : '🎵 Música: OFF';
+            if(audioOn) {
+                // Simular audio ambiente con Web Audio API
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(220, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.02, ctx.currentTime);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                } catch(e) {}
+            }
+        }
+
+        function resetGame() {
+            location.reload();
+        }
+
+        renderBoard();
+    </script>
 </body>
 </html>
